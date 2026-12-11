@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JediFlow — Планировщик по Джедайским техникам</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ЭКРАН АВТОРИЗАЦИИ -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <h1>JediFlow</h1>
+      <p class="subtitle">Экономь мыслетопливо. Фокусируйся на главном.</p>
+      <form id="auth-form">
+        <input type="email" id="auth-email" placeholder="Ваш Email" required />
+        <input type="text" id="auth-name" placeholder="Ваше имя" required />
+        <button type="submit" class="btn-primary">Войти (Локальный режим)</button>
+      </form>
+      <p class="hint">Данные сохраняются локально в браузере. Позже здесь заработает вход по коду из письма.</p>
+    </div>
+  </div>
+
+  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+  <div id="app-container" class="app-container hidden">
+    <header class="app-header">
+      <div class="workspace-selector-wrap">
+        <select id="workspace-select" class="workspace-select" title="Выбор пространства"></select>
+		<button id="btn-new-workspace" class="btn-icon" title="Создать пространство (Семья / Отдел)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+      </div>
+      <div class="header-actions">
+        <button id="btn-theme-toggle" class="btn-secondary" title="Сменить тему">🌙</button>
+        <span id="plan-badge" class="badge-free" title="Текущий тариф">FREE</span>
+        <button id="btn-logout" class="btn-text" title="Сменить профиль">Выйти</button>
+      </div>
+    </header>
+
+    <!-- БЫСТРЫЙ ЗАХВАТ -->
+    <section class="quick-capture">
+      <form id="quick-task-form" class="quick-form">
+        <input type="text" id="quick-task-input" placeholder="Записать мысль во Входящие..." autocomplete="off" required />
+        <select id="quick-project-select" class="quick-project-select">
+          <option value="">Без проекта</option>
+        </select>
+        <button type="submit" class="btn-primary">Добавить</button>
+      </form>
+    </section>
+
+    <!-- РАБОЧАЯ ОБЛАСТЬ ВКЛАДОК -->
+    <main class="main-content">
+      <!-- ВКЛАДКА 1: ВХОДЯЩИЕ -->
+      <section id="tab-inbox" class="tab-view hidden">
+        <div class="section-header">
+          <h2>Входящие</h2>
+          <span id="inbox-count" class="counter">0</span>
+        </div>
+        <p class="section-desc">Сюда падают все сырые мысли. Разберите их по корзинам во время обзора.</p>
+        <ul id="inbox-list" class="task-list"></ul>
+      </section>
+
+      <!-- ВКЛАДКА 2: ЗАДАЧИ (3 ГОРИЗОНТА) -->
+      <section id="tab-tasks" class="tab-view">
+        <div id="context-filter-bar" class="context-bar"></div>
+        <div class="horizons-tabs">
+          <button class="horizon-btn active" data-bucket="today">
+            Сегодня <span id="count-today" class="pill">0</span>
+          </button>
+          <button class="horizon-btn" data-bucket="week">
+            На неделе <span id="count-week" class="pill">0</span>
+          </button>
+          <button class="horizon-btn" data-bucket="later">
+            Позже <span id="count-later" class="pill">0</span>
+          </button>
+        </div>
+
+        <div id="overload-warning" class="warning-banner hidden">
+          ⚠️ В списке «Сегодня» больше 7 задач. Это риск потратить мыслетопливо впустую — перенесите лишнее «На неделе».
+        </div>
+        <div id="done-actions-bar" class="done-bar hidden">
+          <span id="done-count-label">Выполнено: 0</span>
+          <button id="btn-archive-done" class="btn-secondary">🧹 Убрать выполненные в архив</button>
+        </div>
+        <ul id="horizon-list" class="task-list"></ul>
+      </section>
+
+      <!-- ВКЛАДКА 3: ПРОЕКТЫ -->
+      <!-- ВКЛАДКА 3: ПРОЕКТЫ -->
+      <section id="tab-projects" class="tab-view hidden">
+        <div id="projects-list-view">
+          <div class="section-header">
+            <h2>Проекты</h2>
+            <button id="btn-add-project" class="btn-secondary">+ Новый проект</button>
+          </div>
+          <p class="section-desc">Оранжевый индикатор означает, что у проекта нет ни одного следующего шага в «Сегодня» или «На неделе».</p>
+          <div id="projects-list" class="projects-grid"></div>
+        </div>
+
+        <div id="project-detail-view" class="hidden">
+          <div class="section-header">
+            <button id="btn-back-projects" class="btn-secondary">← Все проекты</button>
+            <button id="btn-archive-project" class="btn-text" title="Завершить проект">Завершить цель ✓</button>
+          </div>
+
+          <h2 id="detail-project-title" style="margin: 12px 0 8px;">Название проекта</h2>
+
+          <div class="project-goal-box">
+            <label for="detail-project-note" class="goal-label">🎯 Критерий результата / Заметка к цели:</label>
+            <textarea id="detail-project-note" rows="2" placeholder="Что должно получиться в итоге, чтобы считать цель достигнутой?"></textarea>
+          </div>
+
+          <form id="project-add-task-form" class="quick-form" style="margin-bottom: 16px;">
+            <input type="text" id="project-new-task-input" placeholder="Добавить шаг в этот проект..." autocomplete="off" required />
+            <select id="project-new-task-bucket">
+              <option value="today">Сегодня</option>
+              <option value="week" selected>На неделе</option>
+              <option value="later">Позже</option>
+            </select>
+            <button type="submit" class="btn-primary">+ Шаг</button>
+          </form>
+
+          <ul id="detail-project-tasks" class="task-list"></ul>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 4: ОБЗОР -->
+      <section id="tab-review" class="tab-view hidden">
+        <div class="section-header">
+          <h2>Ежедневный и еженедельный обзор</h2>
+        </div>
+        <p class="section-desc">Пройдитесь по чек-листу, чтобы система оставалась актуальной и не вызывала стресс.</p>
+        <div id="review-checklist" class="review-box"></div>
+        <button id="btn-reset-review" class="btn-secondary" style="margin-top: 12px;">Сбросить галочки обзора</button>
+		<hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);" />
+
+        <div class="section-header">
+          <h2>Повторяющиеся ритуалы</h2>
+        </div>
+        <p class="section-desc">Регулярные дела автоматически появляются в корзине «Сегодня» в нужный день.</p>
+
+        <form id="ritual-form" class="quick-form" style="margin-bottom: 14px;">
+          <input type="text" id="ritual-title" placeholder="Например: Полить цветы #дом" autocomplete="off" required />
+          <select id="ritual-freq">
+            <option value="daily">Каждый день</option>
+            <option value="weekdays">По будням (Пн–Пт)</option>
+            <option value="weekly">Раз в неделю</option>
+            <option value="monthly">Раз в месяц</option>
+          </select>
+          <select id="ritual-day" title="День недели или число месяца">
+            <option value="1">Понедельник</option>
+            <option value="2">Вторник</option>
+            <option value="3">Среда</option>
+            <option value="4">Четверг</option>
+            <option value="5">Пятница</option>
+            <option value="6">Суббота</option>
+            <option value="0">Воскресенье</option>
+          </select>
+          <button type="submit" class="btn-primary">+ Ритуал</button>
+        </form>
+
+        <div id="rituals-list" class="projects-grid"></div>
+
+      </section>
+    </main>
+
+    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-tab="inbox">📥 Входящие</button>
+      <button class="nav-btn active" data-tab="tasks">🎯 Задачи</button>
+      <button class="nav-btn" data-tab="projects">📁 Проекты</button>
+      <button class="nav-btn" data-tab="review">🧭 Обзор</button>
+    </nav>
+  </div>
+
+  <!-- МОДАЛКА: СОЗДАНИЕ ПРОЕКТА / ПРОСТРАНСТВА -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3 id="modal-title">Создать</h3>
+      <form id="modal-form">
+        <input type="text" id="modal-input-name" placeholder="Название" required />
+        <select id="modal-input-type" class="hidden">
+          <option value="personal">Личное пространство</option>
+          <option value="family">Семья (совместный быт)</option>
+          <option value="team">Рабочий отдел / Команда</option>
+        </select>
+        <div class="modal-actions">
+          <button type="button" id="btn-modal-cancel" class="btn-text">Отмена</button>
+          <button type="submit" class="btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: РЕДАКТИРОВАНИЕ ЗАДАЧИ -->
+  <div id="edit-modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Редактировать задачу</h3>
+      <form id="edit-task-form">
+        <input type="text" id="edit-task-title" placeholder="Формулировка задачи (начните с глагола)" required />
+        <select id="edit-task-project"></select>
+        <input type="text" id="edit-task-context" placeholder="Контекст без # (например: дом, звонки)" />
+        <textarea id="edit-task-note" rows="2" placeholder="Заметка или детали к задаче..."></textarea>
+        <div class="subtasks-box">
+          <div class="goal-label">Подзадачи:</div>
+          <div id="edit-subtasks-list" class="subtasks-list"></div>
+          <div class="subtask-add-row">
+            <input type="text" id="new-subtask-input" placeholder="Добавить подпункт..." />
+            <button type="button" id="btn-add-subtask" class="btn-secondary">+</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btn-edit-cancel" class="btn-text">Отмена</button>
+          <button type="submit" class="btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,978 @@
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --border: #e2e8f0;
+  --warning-bg: #fef3c7;
+  --warning-text: #92400e;
+  --stuck: #f97316;
+  --rot-bg: #fee2e2;
+  --rot-text: #b91c1c;
+  --radius: 10px;
+}
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --border: #334155;
+  --warning-bg: #451a03;
+  --warning-text: #fde68a;
+  --stuck: #fb923c;
+  --rot-bg: #450a0a;
+  --rot-text: #fca5a5;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.4;
+  transition: background 0.2s, color 0.2s;
+}
+
+.hidden { display: none !important; }
+
+/* Авторизация (строго по центру экрана) */
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--bg);
+}
+
+.auth-card {
+  background: var(--surface);
+  padding: 32px 24px;
+  border-radius: 16px;
+  max-width: 380px;
+  width: 100%;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.auth-card h1 { margin-bottom: 8px; }
+.auth-card .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
+.auth-card form { display: flex; flex-direction: column; gap: 12px; }
+.auth-card .hint { font-size: 12px; color: var(--text-muted); margin-top: 16px; }
+
+/* Основной контейнер */
+.app-container {
+  max-width: 720px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+/* Шапка */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.workspace-selector-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workspace-select {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-free {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+/* Быстрый ввод */
+.quick-capture {
+  padding: 12px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.quick-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+input[type="text"], input[type="email"], select, textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+#quick-task-input { flex: 1; min-width: 200px; }
+
+/* Кнопки */
+button { cursor: pointer; border: none; border-radius: var(--radius); font-size: 14px; }
+.btn-primary { background: var(--primary); color: #fff; padding: 10px 16px; font-weight: 500; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px 12px; }
+.btn-icon { width: 32px; height: 32px; background: var(--primary); color: #fff; font-weight: bold; font-size: 18px; }
+.btn-text { background: transparent; color: var(--text-muted); font-size: 13px; }
+
+/* Контент */
+.main-content {
+  flex: 1;
+  padding: 16px;
+  padding-bottom: 80px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.section-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* Горизонты */
+.horizons-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.horizon-btn {
+  padding: 10px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.horizon-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.pill {
+  background: rgba(0, 0, 0, 0.12);
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.warning-banner {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.context-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.context-filter-btn {
+  padding: 6px 12px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.context-filter-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+/* Список задач */
+.task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.task-item.done .task-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.task-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+}
+
+.task-checkbox {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.task-title {
+  cursor: pointer;
+}
+
+.task-title:hover {
+  color: var(--primary);
+}
+
+.task-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.rot-badge {
+  background: var(--rot-bg);
+  color: var(--rot-text);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.note-indicator {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.task-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.move-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.move-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+/* Проекты */
+.projects-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.project-card {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.project-card.stuck {
+  border-left: 4px solid var(--stuck);
+}
+
+.stuck-badge {
+  font-size: 12px;
+  color: var(--stuck);
+  font-weight: 600;
+}
+
+/* Обзор */
+.review-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+/* Нижняя навигация */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 720px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.nav-btn {
+  padding: 14px 8px;
+  background: transparent;
+  border-radius: 0;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.nav-btn.active {
+  color: var(--primary);
+  font-weight: 700;
+  border-top: 2px solid var(--primary);
+}
+
+/* Модалка */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-card {
+  background: var(--surface);
+  padding: 20px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--border);
+}
+
+.modal-card form { display: flex; flex-direction: column; gap: 12px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Связка 1: Звездочка приоритета и панель архивации */
+.task-item.starred {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.star-btn {
+  background: transparent;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 4px;
+  color: var(--text-muted);
+  transition: transform 0.15s;
+}
+
+.star-btn.active {
+  color: #f59e0b;
+  transform: scale(1.15);
+}
+
+.done-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Выравнивание кнопок в шапке строго по центру */
+.btn-icon,
+#btn-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.workspace-select {
+  max-width: 170px;
+  text-overflow: ellipsis;
+}
+
+/* Адаптация карточки задачи для узких мобильных экранов */
+@media (max-width: 520px) {
+  .task-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .task-actions {
+    justify-content: flex-end;
+    padding-left: 28px;
+  }
+}
+/* Контексты и подзадачи */
+.context-bar {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.context-chip {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.context-chip.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.subtasks-box {
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.subtasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.subtask-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.subtask-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  cursor: pointer;
+}
+
+.subtask-row.done span {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.subtask-add-row {
+  display: flex;
+  gap: 6px;
+}
+
+.subtask-add-row input {
+  flex: 1;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.goal-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+/* Пункт 5: Регулярные ритуалы */
+.ritual-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.ritual-badge {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .ritual-badge {
+  color: #34d399;
+}
+/* === ПОЛИРОВКА UI ДО ПРОДАКШН-УРОВНЯ === */
+
+/* 1. Улучшенная типографика и скролл */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 2. Шапка: единая высота элементов */
+.app-header {
+  padding: 12px 16px;
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.workspace-select {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.btn-icon,
+#btn-theme-toggle {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+.badge-free {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  letter-spacing: 0.4px;
+}
+
+/* 3. Быстрый захват: ровная сетка без перекосов */
+.quick-capture {
+  padding: 12px 16px;
+}
+
+.quick-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+#quick-task-input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+}
+
+.quick-project-select {
+  height: 38px;
+  padding: 0 10px;
+  min-width: 0;
+}
+
+.quick-form .btn-primary {
+  height: 38px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
+/* 4. Вкладки горизонтов (Segmented Control) */
+.horizons-tabs {
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  gap: 4px;
+}
+
+.horizon-btn {
+  padding: 8px 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.horizon-btn.active .pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+/* 5. Кастомные современные чекбоксы */
+.task-checkbox,
+.review-item input[type="checkbox"],
+.subtask-row input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border: 2px solid var(--text-muted);
+  border-radius: 6px;
+  background: transparent;
+  display: inline-grid;
+  place-content: center;
+  margin-top: 1px;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.task-checkbox:hover,
+.review-item input[type="checkbox"]:hover {
+  border-color: var(--primary);
+}
+
+.task-checkbox:checked,
+.review-item input[type="checkbox"]:checked,
+.subtask-row input[type="checkbox"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.task-checkbox:checked::after,
+.review-item input[type="checkbox"]:checked::after,
+.subtask-row input[type="checkbox"]:checked::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-bottom: 2px;
+}
+
+/* 6. Карточка задачи: точное выравнивание строк и иконок */
+.task-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  transition: border-color 0.15s, transform 0.1s;
+}
+
+.task-item:hover {
+  border-color: var(--primary);
+}
+
+.task-left {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.star-btn {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-top: 0;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.task-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.task-meta {
+  margin-top: 6px;
+  gap: 6px;
+}
+
+.task-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  line-height: 1;
+}
+
+.task-meta .ritual-badge {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.task-meta .rot-badge {
+  background: var(--rot-bg);
+  border-color: transparent;
+}
+
+.note-indicator {
+  margin-left: 0;
+}
+
+/* 7. Кнопки действий в карточке задачи */
+.task-actions {
+  gap: 6px;
+  align-items: center;
+}
+
+.move-btn {
+  height: 28px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 7px;
+  transition: all 0.15s;
+}
+
+/* 8. Нижняя навигация */
+.bottom-nav {
+  padding: 4px 8px env(safe-area-inset-bottom, 6px);
+  backdrop-filter: blur(10px);
+}
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  font-size: 12px;
+  border-top: none !important;
+  border-radius: 10px;
+}
+
+.nav-btn.active {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--primary);
+}
+/* === ТОЧЕЧНАЯ ДОВОДКА ШАПКИ И НИЖНЕГО МЕНЮ === */
+
+/* 1. Нижняя навигация: приподнята на ~20% с увеличенной зоной касания */
+.bottom-nav {
+  padding: 10px 8px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+.nav-btn {
+  padding: 10px 4px;
+}
+
+.main-content {
+  padding-bottom: 96px;
+}
+
+/* 2. Селект пространств в шапке: растягивается на всю доступную ширину без многоточия */
+.app-header {
+  gap: 10px;
+}
+
+.workspace-selector-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.workspace-select {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  padding: 0 28px 0 10px;
+  font-size: 13.5px;
+}
+
+/* 3. Кнопка + в шапке: точное центрирование SVG */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.btn-icon svg {
+  display: block;
+}
+/* Аккуратные карточки проектов */
+.project-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  gap: 12px;
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+
+.project-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.project-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.project-status-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.status-pill.ok {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.status-pill.warn {
+  background: rgba(249, 115, 22, 0.14);
+  color: #fb923c;
+}
+
+.project-chevron {
+  font-size: 20px;
+  color: var(--text-muted);
+  line-height: 1;
+  flex-shrink: 0;
+}
+/* === ПОЛИРОВКА ВЁРСТКИ ВНУТРИ КАРТОЧКИ ПРОЕКТА === */
+
+/* 1. Блок критерия результата: подпись сверху, широкое поле снизу */
+.project-goal-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.project-goal-box textarea {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+/* 2. Форма добавления шага: поле ввода во всю ширину сверху, выбор корзины и кнопка в один ряд снизу */
+#project-add-task-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+#project-new-task-input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+}
+
+#project-new-task-bucket {
+  height: 38px;
+  padding: 0 10px;
+}
+
+#project-add-task-form .btn-primary {
+  height: 38px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
