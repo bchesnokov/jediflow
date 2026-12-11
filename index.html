@@ -33,7 +33,7 @@
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
         </button>
-
+		<button id="btn-ws-members" class="btn-secondary hidden" title="Участники пространства">👥 <span id="ws-members-count">1</span></button>
       </div>
       <div class="header-actions">
         <button id="btn-theme-toggle" class="btn-secondary" title="Сменить тему">🌙</button>
@@ -204,6 +204,7 @@
       <form id="edit-task-form">
         <input type="text" id="edit-task-title" placeholder="Формулировка задачи (начните с глагола)" required />
         <select id="edit-task-project"></select>
+        <select id="edit-task-assignee" class="hidden"></select>
         <input type="text" id="edit-task-context" placeholder="Контекст без # (например: дом, звонки)" />
         <textarea id="edit-task-note" rows="2" placeholder="Заметка или детали к задаче..."></textarea>
         <div class="subtasks-box">
@@ -218,6 +219,22 @@
           <button type="button" id="btn-edit-cancel" class="btn-text">Отмена</button>
           <button type="submit" class="btn-primary">Сохранить</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: УЧАСТНИКИ ПРОСТРАНСТВА -->
+  <div id="members-modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="section-header">
+        <h3 id="members-modal-title">Участники пространства</h3>
+        <button type="button" id="btn-members-close" class="btn-text">✕</button>
+      </div>
+      <div id="members-list" class="subtasks-list"></div>
+      <form id="add-member-form" style="margin-top: 8px;">
+        <input type="text" id="member-name-input" placeholder="Имя (например: Жена, Алексей)" required />
+        <input type="email" id="member-email-input" placeholder="Email для приглашения" required />
+        <button type="submit" class="btn-primary">+ Добавить участника</button>
       </form>
     </div>
   </div>

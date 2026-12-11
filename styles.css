@@ -976,3 +976,47 @@ body {
   padding: 0 18px;
   white-space: nowrap;
 }
+/* Пункт 6: Участники и делегирование */
+#btn-ws-members {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.assignee-badge {
+  background: rgba(139, 92, 246, 0.14);
+  color: #7c3aed;
+  border-color: rgba(139, 92, 246, 0.28) !important;
+  font-weight: 500;
+}
+
+[data-theme="dark"] .assignee-badge {
+  color: #c4b5fd;
+}
+
+.member-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.member-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.member-email {
+  font-size: 11px;
+  color: var(--text-muted);
+}

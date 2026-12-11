@@ -14,6 +14,7 @@ let modalMode = null;
 let editingTaskId = null;
 let selectedProjectId = null;
 let activeContextFilter = '';
+let onlyMyTasksFilter = false;
 let tempEditSubtasks = [];
 
 function extractContextFromTitle(rawTitle) {
@@ -30,6 +31,11 @@ function loadState() {
     const parsed = JSON.parse(raw);
     if (!parsed.theme) parsed.theme = 'light';
 	if (!parsed.rituals) parsed.rituals = [];
+	if (parsed.workspaces) {
+      parsed.workspaces.forEach((ws) => {
+        if (!ws.members) ws.members = [];
+      });
+    }
     return parsed;
   }
 
@@ -191,7 +197,6 @@ const editSubtasksList = document.getElementById('edit-subtasks-list');
 const btnAddSubtask = document.getElementById('btn-add-subtask');
 
 function renderEditSubtasks() {
-  processDueRituals();
   editSubtasksList.innerHTML = tempEditSubtasks
     .map(
       (subtask, idx) => `
@@ -235,6 +240,20 @@ window.openEditTask = function (taskId) {
     wsProjects
       .map((p) => `<option value="${p.id}" ${p.id === task.projectId ? 'selected' : ''}>📁 ${p.title}</option>`)
       .join('');
+	
+  const ws = getActiveWorkspace();
+  const assigneeSelect = document.getElementById('edit-task-assignee');
+  if (ws && ws.type !== 'personal') {
+    const members = getWorkspaceMembers(ws);
+    assigneeSelect.classList.remove('hidden');
+    assigneeSelect.innerHTML =
+      `<option value="">👤 Общая задача (без ответственного)</option>` +
+      members
+        .map((m) => `<option value="${m.id}" ${m.id === task.assigneeId ? 'selected' : ''}>👤 ${m.name}</option>`)
+        .join('');
+  } else {
+    assigneeSelect.classList.add('hidden');
+  }
 
   renderEditSubtasks();
   editModalOverlay.classList.remove('hidden');
@@ -252,9 +271,11 @@ document.getElementById('edit-task-form').addEventListener('submit', (e) => {
   const newTitle = editTaskTitle.value.trim();
   const newContext = editTaskContext.value.trim().toLowerCase().replace(/^#/, '');
   const newNote = editTaskNote.value.trim();
+  const assigneeEl = document.getElementById('edit-task-assignee');
   if (task && newTitle) {
     task.title = newTitle;
     task.projectId = editTaskProject.value || null;
+    task.assigneeId = assigneeEl && !assigneeEl.classList.contains('hidden') ? assigneeEl.value || null : null;
     task.context = newContext;
     task.note = newNote;
     task.subtasks = tempEditSubtasks;
@@ -437,6 +458,88 @@ window.toggleReviewStep = function (index) {
   saveState();
 };
 
+// --- УЧАСТНИКИ ПРОСТРАНСТВА И ДЕЛЕГИРОВАНИЕ ---
+function getActiveWorkspace() {
+  return state.workspaces.find((ws) => ws.id === state.activeWorkspaceId);
+}
+
+function getWorkspaceMembers(ws) {
+  if (!ws) return [];
+  const owner = state.user
+    ? [{ id: state.user.id, name: state.user.name + ' (Вы)', email: state.user.email, isOwner: true }]
+    : [];
+  return [...owner, ...(ws.members || [])];
+}
+
+const membersModalOverlay = document.getElementById('members-modal-overlay');
+
+document.getElementById('btn-ws-members').addEventListener('click', () => {
+  renderMembersModal();
+  membersModalOverlay.classList.remove('hidden');
+});
+
+document.getElementById('btn-members-close').addEventListener('click', () => {
+  membersModalOverlay.classList.add('hidden');
+});
+
+function renderMembersModal() {
+  const ws = getActiveWorkspace();
+  if (!ws) return;
+  const members = getWorkspaceMembers(ws);
+  const listEl = document.getElementById('members-list');
+
+  listEl.innerHTML = members
+    .map(
+      (m) => `
+      <div class="member-row">
+        <div class="member-info">
+          <strong>👤 ${m.name}</strong>
+          <span class="member-email">${m.email}</span>
+        </div>
+        ${!m.isOwner ? `<button type="button" class="btn-text" onclick="removeWorkspaceMember('${m.id}')" title="Удалить">✕</button>` : ''}
+      </div>
+    `
+    )
+    .join('');
+}
+
+document.getElementById('add-member-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const ws = getActiveWorkspace();
+  if (!ws) return;
+
+  const nameInput = document.getElementById('member-name-input');
+  const emailInput = document.getElementById('member-email-input');
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim();
+  if (!name || !email) return;
+
+  if (!ws.members) ws.members = [];
+  ws.members.push({
+    id: 'mem_' + Date.now(),
+    name,
+    email
+  });
+
+  nameInput.value = '';
+  emailInput.value = '';
+  renderMembersModal();
+  saveState();
+});
+
+window.removeWorkspaceMember = function (memberId) {
+  const ws = getActiveWorkspace();
+  if (!ws || !ws.members) return;
+  ws.members = ws.members.filter((m) => m.id !== memberId);
+  saveState();
+  renderMembersModal();
+};
+
+window.toggleOnlyMyFilter = function () {
+  onlyMyTasksFilter = !onlyMyTasksFilter;
+  render();
+};
+
 // --- ПОВТОРЯЮЩИЕСЯ РИТУАЛЫ ---
 function getTodayDateKey() {
   const d = new Date();
@@ -556,6 +659,15 @@ function render() {
   workspaceSelect.innerHTML = state.workspaces
     .map((ws) => `<option value="${ws.id}" ${ws.id === state.activeWorkspaceId ? 'selected' : ''}>${ws.name}</option>`)
     .join('');
+  const currentWs = getActiveWorkspace();
+  const btnMembers = document.getElementById('btn-ws-members');
+  if (currentWs && currentWs.type !== 'personal') {
+    btnMembers.classList.remove('hidden');
+    document.getElementById('ws-members-count').textContent = getWorkspaceMembers(currentWs).length;
+  } else {
+    btnMembers.classList.add('hidden');
+    onlyMyTasksFilter = false;
+  }
 
   const wsProjects = state.projects.filter((p) => p.workspaceId === state.activeWorkspaceId && !p.isArchived);
   const wsTasks = state.tasks.filter((t) => t.workspaceId === state.activeWorkspaceId && !t.isArchived);
@@ -600,6 +712,9 @@ function render() {
   if (activeContextFilter) {
     currentHorizonTasks = currentHorizonTasks.filter((t) => t.context === activeContextFilter);
   }
+	if (onlyMyTasksFilter && state.user) {
+		currentHorizonTasks = currentHorizonTasks.filter((t) => t.assigneeId === state.user.id);
+	}
 
   renderTaskList('horizon-list', currentHorizonTasks, wsProjects);
 
@@ -693,16 +808,21 @@ function render() {
 			.join('');
 		}
 
-
   const contextFilterBar = document.getElementById('context-filter-bar');
   const contexts = Array.from(new Set(wsTasks.map((t) => t.context).filter(Boolean)));
-  if (contexts.length === 0) {
+  const isSharedWs = currentWs && currentWs.type !== 'personal';
+
+  if (contexts.length === 0 && !isSharedWs) {
     activeContextFilter = '';
     contextFilterBar.classList.add('hidden');
   } else {
     contextFilterBar.classList.remove('hidden');
+    const myBtn = isSharedWs
+      ? `<button class="context-chip ${onlyMyTasksFilter ? 'active' : ''}" onclick="toggleOnlyMyFilter()">👤 Только мои</button>`
+      : '';
     contextFilterBar.innerHTML = `
-      <button class="context-chip ${activeContextFilter === '' ? 'active' : ''}" onclick="setContextFilter('')">Все</button>
+      <button class="context-chip ${activeContextFilter === '' && !onlyMyTasksFilter ? 'active' : ''}" onclick="setContextFilter(''); onlyMyTasksFilter=false; render();">Все</button>
+      ${myBtn}
       ${contexts
         .map(
           (context) => `
@@ -715,6 +835,7 @@ function render() {
 }
 
 function renderTaskList(containerId, tasks, projects) {
+  const members = getWorkspaceMembers(getActiveWorkspace());
   const container = document.getElementById(containerId);
   if (tasks.length === 0) {
     container.innerHTML = `<li class="section-desc">Список пуст.</li>`;
@@ -733,6 +854,8 @@ function renderTaskList(containerId, tasks, projects) {
     .map((task) => {
       const project = projects.find((p) => p.id === task.projectId);
       const projectBadge = project ? `<span>📁 ${project.title}</span>` : '';
+      const assignee = task.assigneeId ? members.find((m) => m.id === task.assigneeId) : null;
+      const assigneeBadge = assignee ? `<span class="assignee-badge">👤 ${assignee.name.replace(' (Вы)', '')}</span>` : '';
       const rotCount = task.postponeCount || 0;
       const rotBadge =
         rotCount > 0
@@ -740,9 +863,10 @@ function renderTaskList(containerId, tasks, projects) {
           : '';
       const contextBadge = task.context ? `<span class="pill">#${task.context}</span>` : '';
       const noteIndicator = task.note ? `<span class="note-indicator">📝</span>` : '';
-	  const ritualBadge = task.isRitualInstance ? `<span class="ritual-badge" title="Регулярный ритуал">🔁 Ритуал</span>` : '';
+      const ritualBadge = task.isRitualInstance ? `<span class="ritual-badge" title="Регулярный ритуал">🔁 Ритуал</span>` : '';
       const subtasks = task.subtasks || [];
       const subtaskCount = subtasks.length > 0 ? `<span>☑ ${subtasks.filter((st) => st.done).length}/${subtasks.length}</span>` : '';
+      const hasMeta = projectBadge || assigneeBadge || rotBadge || contextBadge || noteIndicator || subtaskCount || ritualBadge;
 
       return `
         <li class="task-item ${task.isDone ? 'done' : ''} ${task.isStarred && !task.isDone ? 'starred' : ''}">
@@ -753,7 +877,7 @@ function renderTaskList(containerId, tasks, projects) {
             </button>
             <div>
               <div class="task-title" onclick="openEditTask('${task.id}')" title="Нажмите, чтобы редактировать">${task.title}</div>
-              ${projectBadge || rotBadge || contextBadge || noteIndicator || subtaskCount || ritualBadge ? `<div class="task-meta">${projectBadge}${rotBadge}${contextBadge}${noteIndicator}${subtaskCount}${ritualBadge}</div>` : ''}
+              ${hasMeta ? `<div class="task-meta">${assigneeBadge}${projectBadge}${contextBadge}${subtaskCount}${noteIndicator}${ritualBadge}${rotBadge}</div>` : ''}
             </div>
           </div>
           <div class="task-actions">
