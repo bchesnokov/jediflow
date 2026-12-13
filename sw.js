@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jediflow-v4';
+const CACHE_NAME = 'jediflow-v5';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

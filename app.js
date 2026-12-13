@@ -960,6 +960,10 @@ function renderTaskList(containerId, tasks, projects) {
 
 // --- ШИЛЬДИК ВЕРСИИ И ПРИНУДИТЕЛЬНОЕ ОБНОВЛЕНИЕ PWA ---
 const versionTextEl = document.getElementById('app-version-text');
+const authVersionEl = document.getElementById('auth-version-text');
+	if (authVersionEl) {
+		authVersionEl.textContent = APP_VERSION;
+	}
 const btnAppVersion = document.getElementById('btn-app-version');
 
 if (versionTextEl) {

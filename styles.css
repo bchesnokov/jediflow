@@ -1088,3 +1088,16 @@ body {
   border-color: var(--primary);
   color: var(--primary);
 }
+/* Версия рядом с заголовком на экране входа */
+.auth-card h1 {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.title-version {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
