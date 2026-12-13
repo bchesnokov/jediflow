@@ -47,7 +47,10 @@
     <!-- БЫСТРЫЙ ЗАХВАТ -->
     <section class="quick-capture">
       <form id="quick-task-form" class="quick-form">
-        <input type="text" id="quick-task-input" placeholder="Записать мысль во Входящие..." autocomplete="off" required />
+        <div class="input-with-mic">
+          <input type="text" id="quick-task-input" placeholder="Записать или надиктовать мысль..." autocomplete="off" required />
+          <button type="button" id="btn-voice-input" class="mic-btn" title="Надиктовать задачу голосом">🎤</button>
+        </div>
         <select id="quick-project-select" class="quick-project-select">
           <option value="">Без проекта</option>
         </select>
@@ -165,9 +168,12 @@
           </select>
           <button type="submit" class="btn-primary">+ Ритуал</button>
         </form>
-
         <div id="rituals-list" class="projects-grid"></div>
-
+		<div class="app-version-footer">
+          <button type="button" id="btn-app-version" class="version-badge" title="Нажмите, чтобы проверить и установить обновления">
+            JediFlow <span id="app-version-text">v1.2</span> · Проверить обновления ↻
+          </button>
+        </div>
       </section>
     </main>
 

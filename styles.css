@@ -1020,3 +1020,71 @@ body {
   font-size: 11px;
   color: var(--text-muted);
 }
+/* Голосовой ввод задач */
+.input-with-mic {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-mic #quick-task-input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.mic-btn {
+  position: absolute;
+  right: 4px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.mic-btn:hover {
+  background: var(--bg);
+}
+
+.mic-btn.recording {
+  background: rgba(239, 68, 68, 0.18);
+  animation: pulse-mic 1.2s infinite;
+}
+
+@keyframes pulse-mic {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+/* Шильдик версии приложения внизу экрана Обзор */
+.app-version-footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  justify-content: center;
+}
+
+.version-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.version-badge:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}

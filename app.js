@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'jediflow_db_v1';
+const APP_VERSION = 'v1.3';
 
 const DEFAULT_REVIEW_STEPS = [
   { id: 'r1', text: 'Очистить «Входящие» до нуля: каждую мысль удалить или отправить в нужный горизонт', done: false },
@@ -143,6 +144,70 @@ document.getElementById('quick-task-form').addEventListener('submit', (e) => {
   input.value = '';
   saveState();
 });
+
+// --- ГОЛОСОВОЙ ВВОД ЗАДАЧ (Web Speech API) ---
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const btnVoiceInput = document.getElementById('btn-voice-input');
+
+if (SpeechRecognition && btnVoiceInput) {
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'ru-RU';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  let isRecording = false;
+
+  btnVoiceInput.addEventListener('click', () => {
+    if (isRecording) {
+      recognition.stop();
+      return;
+    }
+    try {
+      recognition.start();
+    } catch (err) {
+      console.warn('Ошибка старта распознавания речи:', err);
+    }
+  });
+
+  recognition.onstart = () => {
+    isRecording = true;
+    btnVoiceInput.classList.add('recording');
+    btnVoiceInput.textContent = '🔴';
+    document.getElementById('quick-task-input').placeholder = 'Слушаю... говорите задачу';
+  };
+
+  recognition.onresult = (event) => {
+    let transcript = event.results[0][0].transcript.trim();
+    if (!transcript) return;
+
+    // Превращаем произнесённое слово "хэштег" или "тег" в символ #
+    transcript = transcript.replace(/\b(хэштег|хештег|тег)\s+/gi, '#');
+    // Делаем первую букву заглавной
+    transcript = transcript.charAt(0).toUpperCase() + transcript.slice(1);
+
+    const input = document.getElementById('quick-task-input');
+    input.value = transcript;
+
+    // Автоматически отправляем форму, чтобы задача сразу упала во Входящие
+    document.getElementById('quick-task-form').requestSubmit();
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error === 'not-allowed') {
+      alert('Разрешите доступ к микрофону в настройках браузера, чтобы диктовать задачи.');
+    }
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    btnVoiceInput.classList.remove('recording');
+    btnVoiceInput.textContent = '🎤';
+    document.getElementById('quick-task-input').placeholder = 'Записать или надиктовать мысль...';
+  };
+} else if (btnVoiceInput) {
+  // Если старый браузер не поддерживает Web Speech API — скрываем кнопку
+  btnVoiceInput.classList.add('hidden');
+}
 
 // --- ДЕЙСТВИЯ С ЗАДАЧАМИ ---
 window.toggleTaskDone = function (taskId) {
@@ -891,6 +956,59 @@ function renderTaskList(containerId, tasks, projects) {
       `;
     })
     .join('');
+}
+
+// --- ШИЛЬДИК ВЕРСИИ И ПРИНУДИТЕЛЬНОЕ ОБНОВЛЕНИЕ PWA ---
+const versionTextEl = document.getElementById('app-version-text');
+const btnAppVersion = document.getElementById('btn-app-version');
+
+if (versionTextEl) {
+  versionTextEl.textContent = APP_VERSION;
+}
+
+if (btnAppVersion) {
+  btnAppVersion.addEventListener('click', async () => {
+    btnAppVersion.textContent = 'Проверяем обновления... ⏳';
+    btnAppVersion.disabled = true;
+
+    try {
+      // 1. Спрашиваем актуальный app.js с сервера в обход кэша, чтобы сравнить версию
+      const res = await fetch(`./app.js?t=${Date.now()}`, { cache: 'no-store' });
+      const remoteCode = await res.text();
+      const match = remoteCode.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+      const remoteVersion = match ? match[1] : null;
+
+      // 2. Обновляем Service Worker, если он зарегистрирован
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) await reg.update();
+      }
+
+      if (remoteVersion && remoteVersion !== APP_VERSION) {
+        alert(`Найдена новая версия (${remoteVersion})! Сейчас приложение обновится.`);
+        // Очищаем кэш файлов (задачи в localStorage при этом остаются в сохранности)
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+        }
+        window.location.reload();
+      } else {
+        // Даже если версия совпадает, предлагаем принудительно сбросить кэш при необходимости
+        if (confirm(`У вас установлена актуальная версия (${APP_VERSION}). Перезагрузить и обновить кэш принудительно?`)) {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((key) => caches.delete(key)));
+          }
+          window.location.reload();
+        }
+      }
+    } catch (err) {
+      alert('Не удалось проверить обновления. Проверьте подключение к интернету.');
+    } finally {
+      btnAppVersion.disabled = false;
+      btnAppVersion.innerHTML = `JediFlow <span id="app-version-text">${APP_VERSION}</span> · Проверить обновления ↻`;
+    }
+  });
 }
 
 function setContextFilter(context) {
